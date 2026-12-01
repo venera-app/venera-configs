@@ -100,7 +100,7 @@ class ManWaBa extends ComicSource {
   // unique id of the source
   key = "manwaba";
 
-  version = "1.3.1";
+  version = "1.3.2";
 
   minAppVersion = "1.5.0";
 
@@ -992,7 +992,7 @@ class ManWaBa extends ComicSource {
         },
         chapters,
         description: data.intro,
-        updateTime: data.editTime ? new Date(data.editTime * 1000).toLocaleDateString() : undefined,
+        updateTime: (function () { if (!data.editTime) return undefined; var d = new Date(data.editTime * 1000); var p = function (n) { return String(n).padStart(2, "0") }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) })(),
       });
     },
 

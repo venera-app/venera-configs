@@ -4,7 +4,7 @@ class ManWa extends ComicSource {
 
   key = "manwa"
 
-  version = "1.8.0"
+  version = "1.8.1"
 
   minAppVersion = "1.5.0"
 
@@ -258,12 +258,12 @@ class ManWa extends ComicSource {
     let cks = null
     try { cks = Network.getCookies(src) } catch (e) {}
     if (!cks || !cks.length) return
-    let str = cks.filter((c) => c && c.name && c.value).map((c) => c.name + "=" + c.value).join("; ")
-    if (!str) return
+    let arr = cks.filter((c) => c && c.name && c.value).map((c) => ({ name: c.name, value: c.value }))
+    if (!arr.length) return
     try {
       if (typeof ManWa !== "undefined" && ManWa.LINES) {
         for (let l of ManWa.LINES) {
-          try { Network.setCookies("https://" + l, str) } catch (e) {}
+          try { Network.setCookies("https://" + l, arr) } catch (e) {}
         }
       }
     } catch (e) {}
@@ -784,12 +784,11 @@ class ManWa extends ComicSource {
       for (let b of books) {
         let cover = b.cover_url || ""
         if (cover && cover.indexOf("http") !== 0) cover = "https://mwappimgs.cc" + cover
-        let sub = b.last_chapter ? (b.last_chapter.chapter_name || "") : ""
         comics.push({
           id: String(b.param || b.id),
           title: b.book_name || "",
           cover: cover,
-          subTitle: sub,
+          subTitle: b.author || "",
         })
       }
       // 满页说明可能还有下一页；不足一页即最后一页
@@ -810,7 +809,12 @@ class ManWa extends ComicSource {
       let status = ""
       for (let e of doc.querySelectorAll(".detail-main-info-author")) {
         let t = (e.text || "").trim()
-        if (!author && t.indexOf("作者") >= 0) author = t.replace(/^作者[：:]\s*/, "").trim()
+        if (!author && t.indexOf("作者") >= 0) {
+          let links = e.querySelectorAll("a")
+          let names = []
+          if (links) for (let a of links) { let nm = (a.text || "").trim(); if (nm && names.indexOf(nm) < 0) names.push(nm) }
+          author = names.length ? names.join(" / ") : t.replace(/^作者[：:]\s*/, "").replace(/\s+/g, " ").trim()
+        }
         if (!status && t.indexOf("更新状态") >= 0) status = t.replace(/^更新状态[：:]\s*/, "").trim()
       }
       let cover = ""
@@ -822,8 +826,11 @@ class ManWa extends ComicSource {
         }
       }
       let updateTime = ""
-      let upEl = doc.querySelector(".buy-manga-author")
-      if (upEl) updateTime = (upEl.text || "").trim()
+      // 追更靠"详情里的更新时间是否变化"判断新章：取所有 .buy-manga-author 里的日期(YYYY-MM-DD)，选最新一个
+      for (let ue of doc.querySelectorAll(".buy-manga-author")) {
+        let dm = (ue.text || "").match(/\d{4}-\d{1,2}-\d{1,2}/)
+        if (dm && dm[0] > updateTime) updateTime = dm[0]
+      }
       let chapters = new Map()
       let i = 0
       for (let a of doc.querySelectorAll("a")) {
