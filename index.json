@@ -21,7 +21,7 @@
         "name": "包子漫画",
         "fileName": "baozi.js",
         "key": "baozi",
-        "version": "1.1.7"
+        "version": "1.1.8"
     },
     {
         "name": "Picacg",
@@ -108,7 +108,7 @@
         "name": "漫蛙吧",
         "fileName": "manwaba.js",
         "key": "manwaba",
-        "version": "1.3.2"
+        "version": "1.3.3"
     },
     {
         "name": "Lanraragi",
@@ -206,6 +206,6 @@
         "name": "漫蛙",
         "fileName": "manwa.js",
         "key": "manwa",
-        "version": "1.8.1"
+        "version": "1.8.2"
     }
 ]

@@ -4,7 +4,7 @@ class ManWa extends ComicSource {
 
   key = "manwa"
 
-  version = "1.8.1"
+  version = "1.8.2"
 
   minAppVersion = "1.5.0"
 
@@ -29,14 +29,14 @@ class ManWa extends ComicSource {
       { value: "manwaug.cc", text: "线路5 manwaug.cc（大陆）" },
       { value: "manwa.me", text: "线路6 manwa.me（非大陆）" },
     ]
-    try { let cur = this.loadSetting("line"); if (cur && !lineOpts.some((o) => o.value === cur)) lineOpts.unshift({ value: cur, text: String(cur) }) } catch (e) {}
+    try { let cur = this._loadSetting("line"); if (cur && !lineOpts.some((o) => o.value === cur)) lineOpts.unshift({ value: cur, text: String(cur) }) } catch (e) {}
     let imgOpts = [
       { value: "newmwtuyuan27.cc", text: "图源1 newmwtuyuan27.cc（推荐）" },
       { value: "mwfimsvfast40.cc", text: "图源2 mwfimsvfast40.cc" },
       { value: "newmwtuyuan26.cc", text: "图源3 newmwtuyuan26.cc" },
       { value: "mwappimgs.cc", text: "图源4 mwappimgs.cc" },
     ]
-    try { let cur = this.loadSetting("imageHost"); if (cur && !imgOpts.some((o) => o.value === cur)) imgOpts.unshift({ value: cur, text: String(cur) }) } catch (e) {}
+    try { let cur = this._loadSetting("imageHost"); if (cur && !imgOpts.some((o) => o.value === cur)) imgOpts.unshift({ value: cur, text: String(cur) }) } catch (e) {}
     return {
     autoConfig: {
       title: "一键设置线路与图源",
@@ -99,7 +99,7 @@ class ManWa extends ComicSource {
   get baseUrl() {
     if (this._base) return this._base
     let line = "manwaub.cc"
-    try { line = this.loadSetting("line") || "manwaub.cc" } catch (e) {}
+    try { line = this._loadSetting("line") || "manwaub.cc" } catch (e) {}
     // 旧域名已失效（如 manwaue.cc），或不在有效线路列表里，自动迁移到 manwaub.cc
     if (line === "manwaue.cc" || ManWa.LINES.indexOf(line) < 0) line = "manwaub.cc"
     return "https://" + line
@@ -153,7 +153,7 @@ class ManWa extends ComicSource {
     if (!url) return url
     if (url.indexOf("/static/upload/") >= 0) {
       let host = "newmwtuyuan27.cc"
-      try { host = this.loadSetting("imageHost") || "newmwtuyuan27.cc" } catch (e) {}
+      try { host = this._loadSetting("imageHost") || "newmwtuyuan27.cc" } catch (e) {}
       return url.replace(/^https?:\/\/[^\/]+/, "https://" + host)
     }
     return url
@@ -169,6 +169,9 @@ class ManWa extends ComicSource {
 
   // 需要登录的请求手动带上的 Cookie 头（带齐 cookie 库里的所有字段，收藏接口只认完整会话）
   // 写 Venera 设置项（设置存在 data.settings，不是 data 顶层）
+  _loadSetting(key) {
+    try { let st = this.loadData("settings"); return st ? st[key] : null } catch (e) { return null }
+  }
   _saveSetting(key, value) {
     try { let st = this.loadData("settings") || {}; st[key] = value; this.saveData("settings", st); } catch (e) {}
   }
@@ -246,7 +249,7 @@ class ManWa extends ComicSource {
 
   // B方案：收藏/登录请求固定用「登录线」（避免切到不共享会话的线路如 manwauf/manwaug 看不了收藏）
   get _favBase() {
-    try { let b = this.loadSetting("line"); if (b) return "https://" + b } catch (e) {}
+    try { let b = this._loadSetting("line"); if (b) return "https://" + b } catch (e) {}
     return this.baseUrl
   }
 
@@ -254,7 +257,7 @@ class ManWa extends ComicSource {
   _syncCookies() {
     let src = null
     try { src = this.loadData("loginBase") } catch (e) {}
-    if (!src) { try { src = "https://" + (this.loadSetting("line") || "manwaub.cc") } catch (e) { src = "https://manwaub.cc" } }
+    if (!src) { try { src = "https://" + (this._loadSetting("line") || "manwaub.cc") } catch (e) { src = "https://manwaub.cc" } }
     let cks = null
     try { cks = Network.getCookies(src) } catch (e) {}
     if (!cks || !cks.length) return
@@ -497,7 +500,7 @@ class ManWa extends ComicSource {
       type: "singlePageWithMultiPart",
       load: async () => {
         // 打开发现页时自动完成福利中心任务（可在设置里关闭）
-        try { if (this.loadSetting("welfareAuto")) await this.autoWelfare() } catch (e) {}
+        try { if (this._loadSetting("welfareAuto")) await this.autoWelfare() } catch (e) {}
         let r = await this.fetchHtml("/")
         let body = r.body || ""
         let result = {}
@@ -654,7 +657,7 @@ class ManWa extends ComicSource {
   init() {
     try {
       if (this.account && this.account.loginWithWebview) {
-        this.account.loginWithWebview.url = "https://" + (this.loadSetting("line") || "manwaub.cc") + "/login.html"
+        this.account.loginWithWebview.url = "https://" + (this._loadSetting("line") || "manwaub.cc") + "/login.html"
       }
     } catch (e) {}
   }
@@ -662,7 +665,7 @@ class ManWa extends ComicSource {
   account = {
     // 站点登录需要图片验证码：先取验证码图片二进制，弹窗让用户看图输入，再提交登录
     login: async (account, pwd) => {
-      let base = "https://" + (this.loadSetting("line") || "manwaub.cc")
+      let base = "https://" + (this._loadSetting("line") || "manwaub.cc")
       // 取验证码图片（VeneraX 的 Network 不自动存 cookie，需从响应头手动取 PHPSESSID）
       let cap = await Network.fetchBytes("GET", base + "/captcha?rnd=" + randomInt(0, 999999), this.webHeaders)
       if (!cap || cap.status !== 200 || !cap.body) throw "获取验证码失败"
@@ -698,7 +701,7 @@ class ManWa extends ComicSource {
         return (url || "").indexOf("/ucenter") >= 0
       },
       onLoginSuccess: async () => {
-        try { let _lb = "https://" + (this.loadSetting("line") || "manwaub.cc"); this.saveData("loginBase", _lb); this._syncCookies() } catch (e) {}
+        try { let _lb = "https://" + (this._loadSetting("line") || "manwaub.cc"); this.saveData("loginBase", _lb); this._syncCookies() } catch (e) {}
       },
     },
     logout: () => {
@@ -765,7 +768,7 @@ class ManWa extends ComicSource {
       let fid = folder === null || folder === undefined || String(folder) === "" ? "0" : String(folder)
       // 排序：读设置（格式 "order-orderType"，默认 1-0=更新时间最新在前；order 0=收藏时间 1=更新时间，order_type 0=降序 1=升序）
       let sortVal = "1-0"
-      try { sortVal = this.loadSetting("favoriteSort") || "1-0" } catch (e) {}
+      try { sortVal = this._loadSetting("favoriteSort") || "1-0" } catch (e) {}
       let sortParts = String(sortVal).split("-")
       let orderField = parseInt(sortParts[0]) || 0
       let orderDir = sortParts.length > 1 ? (parseInt(sortParts[1]) || 0) : 0
@@ -798,6 +801,7 @@ class ManWa extends ComicSource {
   }
 
   comic = {
+    followUpdatesMode: "chapter",
     loadInfo: async (id) => {
       let r = await this.fetchHtml(`/book/${id}`)
       let doc = new HtmlDocument(r.body)
@@ -852,6 +856,7 @@ class ManWa extends ComicSource {
         description: description,
         tags: tags,
         chapters: chapters,
+        chaptersComplete: true,
         updateTime: updateTime ? updateTime : undefined,
       })
       doc.dispose()

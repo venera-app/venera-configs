@@ -100,7 +100,7 @@ class ManWaBa extends ComicSource {
   // unique id of the source
   key = "manwaba";
 
-  version = "1.3.2";
+  version = "1.3.3";
 
   minAppVersion = "1.5.0";
 
@@ -130,7 +130,7 @@ class ManWaBa extends ComicSource {
       { value: "manwayy.cc", text: "manwayy.cc" },
     ]).map((o) => ({ value: o.value, text: o.text }));
     try {
-      const cur = this.loadSetting("line");
+      const cur = this._loadSetting("line");
       if (cur && !lineOpts.some((o) => o.value === cur)) lineOpts.unshift({ value: cur, text: cur });
     } catch (e) {}
 
@@ -139,7 +139,7 @@ class ManWaBa extends ComicSource {
       { value: "https://38.147.106.154:8088", text: "38.147.106.154:8088" },
     ]).map((o) => ({ value: o.value, text: o.text }));
     try {
-      const cur = this.loadSetting("imageLine");
+      const cur = this._loadSetting("imageLine");
       if (cur && !imgOpts.some((o) => o.value === cur)) {
         imgOpts.unshift({ value: cur, text: String(cur).replace(/^https?:\/\//, "") });
       }
@@ -213,7 +213,7 @@ class ManWaBa extends ComicSource {
 
   init() {
     let line = MANWABA_DEFAULT_LINE;
-    try { line = String(this.loadSetting("line") || "").trim() || MANWABA_DEFAULT_LINE; } catch (e) {}
+    try { line = String(this._loadSetting("line") || "").trim() || MANWABA_DEFAULT_LINE; } catch (e) {}
     // 旧线路（已 301 跳转/失效）自动迁移到默认线路，避免老用户升级后签到/收藏全挂。
     if (MANWABA_DEAD_LINES.indexOf(line) >= 0) {
       line = MANWABA_DEFAULT_LINE;
@@ -226,7 +226,7 @@ class ManWaBa extends ComicSource {
     // 图床地址可自定义：去空白、去尾部斜杠，非法值回退到默认。
     const DEFAULT_IMAGE_BASE = "https://52.128.238.250:5367";
     try {
-      let img = String(this.loadSetting("imageLine") || "").trim().replace(/\/+$/, "");
+      let img = String(this._loadSetting("imageLine") || "").trim().replace(/\/+$/, "");
       if (!/^https?:\/\/./.test(img)) img = DEFAULT_IMAGE_BASE;
       this.imageBase = img;
     } catch (e) {
@@ -235,14 +235,14 @@ class ManWaBa extends ComicSource {
 
     // 收藏排序：服务端支持 sort_by=update_time / collection_time + sort_order
     try {
-      this.sortMode = this.loadSetting("sortMode") || "update_time_desc";
+      this.sortMode = this._loadSetting("sortMode") || "update_time_desc";
     } catch (e) {
       this.sortMode = "update_time_desc";
     }
 
     // 评论排序：站点支持 sort=time（按时间）/ hot（按热度）
     try {
-      this.commentSort = this.loadSetting("commentSort") || "time";
+      this.commentSort = this._loadSetting("commentSort") || "time";
     } catch (e) {
       this.commentSort = "time";
     }
@@ -285,7 +285,7 @@ class ManWaBa extends ComicSource {
 
     // 自动签到：只做一次，不阻塞主流程（失败静默）。
     // 用成功/失败标记判断，不靠文案（文案改动会让判断失效）。
-    if (this.loadSetting("autoCheckin") !== false) {
+    if (this._loadSetting("autoCheckin") !== false) {
       const token = this.loadData("token");
       const today = new Date().toDateString();
       if (token && this.loadData("lastCheckinDay") !== today) {
@@ -450,6 +450,10 @@ class ManWaBa extends ComicSource {
 
   // 用某条线路探测一话前几张图是否可下载
   // 写"设置项"的值：Venera 设置项存在 data.settings，不是 data 顶层（saveData 存的是顶层，读不到）
+  _loadSetting = (key) => {
+    try { const st = this.loadData("settings"); return st ? st[key] : null } catch (e) { return null }
+  };
+
   _saveSetting = (key, value) => {
     try {
       const st = this.loadData("settings") || {};
@@ -678,7 +682,7 @@ class ManWaBa extends ComicSource {
 
   refreshImageRoutes = async () => {
     let lid = null;
-    try { const im = this.loadSetting("imageLine"); if (im) this.imageBase = im; } catch (e) {}
+    try { const im = this._loadSetting("imageLine"); if (im) this.imageBase = im; } catch (e) {}
     let results;
     try { lid = await UI.showLoading(null); results = await this.detectImageHosts(); }
     catch (e) { if (lid !== null) UI.cancelLoading(lid); UI.showMessage("图床检测失败：" + (e && e.message ? e.message : e)); return; }
@@ -713,9 +717,9 @@ class ManWaBa extends ComicSource {
   setupLineAndImage = async () => {
     let lid = null;
     try {
-      const l = this.loadSetting("line");
+      const l = this._loadSetting("line");
       if (l) { this.base = "https://" + l; this.api = this.base + "/api"; this.accountBase = this.base; }
-      const im = this.loadSetting("imageLine");
+      const im = this._loadSetting("imageLine");
       if (im) this.imageBase = im;
     } catch (e) {}
     // 1) 检测线路（带速度）
