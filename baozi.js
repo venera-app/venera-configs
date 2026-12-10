@@ -5,7 +5,7 @@ class Baozi extends ComicSource {
   // 唯一标识符
   key = "baozi";
 
-  version = "1.1.6";
+  version = "1.1.7";
 
   minAppVersion = "1.0.0";
 
@@ -40,8 +40,6 @@ class Baozi extends ComicSource {
       type: "select",
       options: [
         { value: "as-rsa1-usla.baozicdn.com" },
-        { value: "ascn-a3.bzcdn.net" },
-        { value: "asgb-a3.bzcdn.net" },
         { value: "as.baozimh.com" },
         { value: "s1.baozicdn.com" },
         { value: "", text: "默认" },
@@ -72,6 +70,66 @@ class Baozi extends ComicSource {
   get baseUrl() {
     let domain = this.loadSetting("domains") || this.settings.domains.default;
     return `https://${this.lang}.${domain}`;
+  }
+
+  // SHA-256 摘要的前导零位数（gatekeeper pow-v1）
+  _powLeadingZeroBits(buf) {
+    const hex = Convert.hexEncode(buf);
+    let n = 0;
+    for (let i = 0; i < hex.length; i++) {
+      const c = hex.charAt(i);
+      if (c === '0') { n += 4; continue; }
+      const v = parseInt(c, 16);
+      if (v >= 8) return n;
+      if (v >= 4) return n + 1;
+      if (v >= 2) return n + 2;
+      return n + 3;
+    }
+    return n;
+  }
+
+  // GET 遇到 gatekeeper 的 challenge_required 时自动解 PoW 并重试
+  async _get(url, headers) {
+    const h = headers || {};
+    let res = await Network.get(url, h);
+    if (res.status !== 403) return res;
+
+    let j;
+    try { j = JSON.parse(res.body); } catch (e) { return res; }
+    if (!j || j.error !== "challenge_required" || !j.challenge_url) return res;
+
+    const base = this.baseUrl;
+    const challengeUrl = j.challenge_url.charAt(0) === "/"
+      ? base + j.challenge_url : j.challenge_url;
+
+    const page = await Network.get(challengeUrl, { "Referer": url });
+    if (page.status !== 200) return res;
+    const cm = /challengeId:"([^"]*)"/.exec(page.body);
+    const tm = /ticket:"([^"]*)"/.exec(page.body);
+    const bm = /difficultyBits:(\d+)/.exec(page.body);
+    if (!cm || !tm || !bm) return res;
+    const cid = cm[1], ticket = tm[1], bits = parseInt(bm[1]);
+
+    const prefix = "gatekeeper-pow-v1:" + cid + ":";
+    let nonce = 0;
+    while (this._powLeadingZeroBits(
+      Convert.sha256(Convert.encodeUtf8(prefix + nonce))) < bits) {
+      nonce++;
+      if (nonce > 10000000) return res;
+    }
+
+    const payload = Convert.encodeUtf8(JSON.stringify({
+      challenge_id: cid, ticket: ticket, nonce: String(nonce)
+    }));
+    const v = await Network.post(base + "/__gatekeeper_challenge/verify", {
+      "Content-Type": "application/json",
+      "Origin": base,
+      "Referer": challengeUrl
+    }, payload);
+    if (v.status !== 200) return res;
+    try { if (JSON.parse(v.body).status !== "passed") return res; } catch (e) { return res; }
+
+    return await Network.get(url, h);
   }
 
   /// 账号
@@ -158,7 +216,7 @@ class Baozi extends ComicSource {
       type: "singlePageWithMultiPart",
 
       load: async () => {
-        var res = await Network.get(this.baseUrl);
+        var res = await this._get(this.baseUrl);
         if (res.status !== 200) {
           throw "Invalid status code: " + res.status;
         }
@@ -266,7 +324,7 @@ class Baozi extends ComicSource {
   /// 分类漫画页面, 即点击分类标签后进入的页面
   categoryComics = {
     load: async (category, param, options, page) => {
-      let res = await Network.get(
+      let res = await this._get(
         `${this.baseUrl}/api/bzmhq/amp_comic_list?type=${param}&region=${options[0]}&state=${options[1]}&filter=%2a&page=${page}&limit=36&language=${this.lang}&__amp_source_origin=${this.baseUrl}`
       );
       if (res.status !== 200) {
@@ -296,7 +354,7 @@ class Baozi extends ComicSource {
   /// 搜索
   search = {
     load: async (keyword, options, page) => {
-      let res = await Network.get(`${this.baseUrl}/search?q=${keyword}`);
+      let res = await this._get(`${this.baseUrl}/search?q=${keyword}`);
       if (res.status !== 200) {
         throw "Invalid status code: " + res.status;
       }
@@ -343,7 +401,7 @@ class Baozi extends ComicSource {
     loadFolders: null,
     /// 加载漫画
     loadComics: async (page, folder) => {
-      let res = await Network.get(`${this.baseUrl}/user/my_bookshelf`);
+      let res = await this._get(`${this.baseUrl}/user/my_bookshelf`);
       if (res.status !== 200) {
         throw "Invalid status code: " + res.status;
       }
@@ -382,7 +440,7 @@ class Baozi extends ComicSource {
   comic = {
     // 加载漫画信息
     loadInfo: async (id) => {
-      let res = await Network.get(`${this.baseUrl}/comic/${id}`);
+      let res = await this._get(`${this.baseUrl}/comic/${id}`);
       if (res.status !== 200) {
         throw "Invalid status code: " + res.status;
       }
@@ -392,7 +450,7 @@ class Baozi extends ComicSource {
       let cover = document.querySelector("div.l-content > div > div > amp-img")
         .attributes["src"];
       let author = document
-        .querySelector("h2.comics-detail__author")
+        .querySelector(".comics-detail__author")
         .text.trim();
       let tags = document
         .querySelectorAll("div.tag-list > span")
@@ -490,7 +548,7 @@ class Baozi extends ComicSource {
       // App版链接
       let currentPageUrl = `https://appcn.baozimh.com/baozimhapp/comic/chapter/${comicId}/0_${epId}.html`;
 
-      const res = await Network.get(currentPageUrl);
+      const res = await this._get(currentPageUrl);
       if (res.status !== 200) {
         throw `Invalid status code: ${res.status}`;
       }
