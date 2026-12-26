@@ -8,7 +8,7 @@ class MangaDex extends ComicSource {
     // unique id of the source
     key = "manga_dex"
 
-    version = "1.2.0"
+    version = "1.3.0"
 
     minAppVersion = "1.6.0"
 
@@ -528,21 +528,28 @@ class MangaDex extends ComicSource {
         getChapters: async (id) => {
             // MangaDex caps feed responses at 500 items. Walk every page so
             // long-running series do not lose chapters or update markers.
+            let preferredLanguage = this.loadSetting('language') || "all"
+            let languageQuery = preferredLanguage !== "all"
+                ? `&translatedLanguage[]=${encodeURIComponent(preferredLanguage)}`
+                : ""
             let chapters = new Map()
             let offset = 0
             let latest = null
             while (true) {
-                let url = `https://api.mangadex.org/manga/${id}/feed?limit=500&offset=${offset}&order[chapter]=asc&order[updatedAt]=asc`
+                let url = `https://api.mangadex.org/manga/${id}/feed?limit=500&offset=${offset}&order[chapter]=asc&order[updatedAt]=asc${languageQuery}`
                 let res = await fetch(url)
                 if (!res.ok) {
                     throw new Error("Network response was not ok")
                 }
                 let data = await res.json()
                 for (let chapter of data['data'] || []) {
+                let language = chapter['attributes']['translatedLanguage'] || "und"
+                if (preferredLanguage !== "all" && language !== preferredLanguage) {
+                    continue
+                }
                 let id = chapter['id']
                 let chapterId = chapter['attributes']['chapter'] ?? "Oneshot"
                 let title = chapter['attributes']['title']
-                let language = chapter['attributes']['translatedLanguage'] || "und"
                 let languageLabel = this.comic.languageLabel(language)
                 if (title) {
                     title = `${chapterId}: ${title}`
@@ -939,6 +946,52 @@ class MangaDex extends ComicSource {
     }
 
     settings = {
+        language: {
+            title: "Preferred Language",
+            type: "select",
+            options: [
+                { value: 'all', text: 'All Languages' },
+                { value: 'en', text: 'English' },
+                { value: 'zh', text: '简体中文' },
+                { value: 'zh-hk', text: '繁體中文' },
+                { value: 'ja', text: '日本語' },
+                { value: 'ko', text: '한국어' },
+                { value: 'es-la', text: 'Español (Latinoamérica)' },
+                { value: 'es', text: 'Español (España)' },
+                { value: 'pt-br', text: 'Português (Brasil)' },
+                { value: 'fr', text: 'Français' },
+                { value: 'de', text: 'Deutsch' },
+                { value: 'ru', text: 'Русский' },
+                { value: 'it', text: 'Italiano' },
+                { value: 'vi', text: 'Tiếng Việt' },
+                { value: 'id', text: 'Bahasa Indonesia' },
+                { value: 'th', text: 'ไทย' },
+                { value: 'ar', text: 'العربية' },
+                { value: 'tr', text: 'Türkçe' },
+                { value: 'pl', text: 'Polski' },
+                { value: 'uk', text: 'Українська' },
+                { value: 'nl', text: 'Nederlands' },
+                { value: 'hu', text: 'Magyar' },
+                { value: 'cs', text: 'Čeština' },
+                { value: 'ro', text: 'Română' },
+                { value: 'sv', text: 'Svenska' },
+                { value: 'pt', text: 'Português' },
+                { value: 'hi', text: 'हिन्दी' },
+                { value: 'fa', text: 'فارسی' },
+                { value: 'he', text: 'עברית' },
+                { value: 'el', text: 'Ελληνικά' },
+                { value: 'bg', text: 'Български' },
+                { value: 'ca', text: 'Català' },
+                { value: 'da', text: 'Dansk' },
+                { value: 'fi', text: 'Suomi' },
+                { value: 'no', text: 'Norsk' },
+                { value: 'sk', text: 'Slovenčina' },
+                { value: 'lt', text: 'Lietuvių' },
+                { value: 'ms', text: 'Bahasa Melayu' },
+                { value: 'eo', text: 'Esperanto' },
+            ],
+            default: "all"
+        },
         image_quality: {
             title: "Image Quality",
             type: "select",
@@ -958,8 +1011,14 @@ class MangaDex extends ComicSource {
 
     // [Optional] translations for the strings in this config
     translation = {
-        'zh_CN': {},
-        'zh_TW': {},
+        'zh_CN': {
+            'Preferred Language': '偏好语言',
+            'All Languages': '所有语言',
+        },
+        'zh_TW': {
+            'Preferred Language': '偏好語言',
+            'All Languages': '所有語言',
+        },
         'en': {}
     }
 
