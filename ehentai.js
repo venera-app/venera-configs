@@ -7,7 +7,7 @@ class Ehentai extends ComicSource {
     // unique id of the source
     key = "ehentai"
 
-    version = "1.2.0"
+    version = "1.2.1"
 
     minAppVersion = "1.5.3"
 
@@ -770,11 +770,21 @@ class Ehentai extends ComicSource {
                 variables.set(match[1], match[2]);
             }
 
-            let title = document.querySelector("h1#gn").text;
-            let subtitle = document.querySelector("h1#gj")?.text;
-            if(subtitle != null && subtitle.trim() === "") {
-                subtitle = null;
+            let mainTitle = document.querySelector("h1#gn")?.text?.trim() ?? "";
+            let subTitle = document.querySelector("h1#gj")?.text?.trim() ?? "";
+
+            if (subTitle === "") {
+                subTitle = null;
             }
+
+            let title = mainTitle;
+            let subtitle = subTitle;
+
+            if (this.loadSetting("prioritySubtitle") && subTitle != null) {
+                title = subTitle;
+                subtitle = mainTitle;
+            }
+
             let comments = this.comic.parseComments(document)
 
             let comic = new ComicDetails({
@@ -1451,6 +1461,11 @@ class Ehentai extends ComicSource {
             type: "switch",
             default: false
         },
+        prioritySubtitle: {
+            title: "prioritySubtitle",
+            type: "switch",
+            default: false
+        },
     }
 
     // [Optional] translations for the strings in this config
@@ -1459,6 +1474,7 @@ class Ehentai extends ComicSource {
             "domain": "域名",
             "ehevent": "触发黎明事件",
             "hvevent": "提示HV遭遇战",
+            "prioritySubtitle": "详情页优先显示副标题",
             "hentaiverse": "你遇到了怪物！",
             "fight":"战斗",
             "cancel":"取消",
@@ -1496,6 +1512,7 @@ class Ehentai extends ComicSource {
             'domain': '域名',
             "ehevent": "觸發黎明事件",
             "hvevent": "提示HV遭遇戰",
+            "prioritySubtitle": "詳情頁優先顯示副標題",
             "hentaiverse": "你遇到了怪物！",
             "fight":"戰鬥",
             "cancel":"取消",
@@ -1533,6 +1550,7 @@ class Ehentai extends ComicSource {
             "domain": "Domain",
             "ehevent": "Trigger Dawn Event",
             "hvevent": "HV Encounter Alert",
+            "prioritySubtitle": "Show subtitle first on detail page",
             "hentaiverse": "You have encountered a monster!",
             "fight": "Fight",
             "cancel": "Cancel",
