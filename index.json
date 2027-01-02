@@ -3,7 +3,7 @@
         "name": "拷贝漫画",
         "fileName": "copy_manga.js",
         "key": "copy_manga",
-        "version": "1.4.3"
+        "version": "1.4.6"
     },
     {
         "name": "Komiic",
@@ -40,13 +40,13 @@
         "name": "ehentai",
         "fileName": "ehentai.js",
         "key": "ehentai",
-        "version": "1.1.8"
+        "version": "1.2.0"
     },
     {
         "name": "禁漫天堂",
         "fileName": "jm.js",
         "key": "jm",
-        "version": "1.4.0",
+        "version": "1.4.1",
         "description": "禁漫天堂漫畫源, 不能使用時請嘗試切換分流"
     },
     {
@@ -54,7 +54,7 @@
         "fileName": "manga_dex.js",
         "key": "manga_dex",
         "version": "1.2.0",
-        "description": "Account feature is not supported yet."
+        "description": "Forum login and comments are supported."
     },
     {
         "name": "爱看漫",
@@ -102,31 +102,31 @@
         "name": "漫蛙吧",
         "fileName": "manwaba.js",
         "key": "manwaba",
-        "version": "1.0.4"
+        "version": "1.0.5"
     },
     {
         "name": "Lanraragi",
         "fileName": "lanraragi.js",
         "key": "lanraragi",
-        "version": "1.1.0"
+        "version": "1.2.0"
     },
     {
         "name": "Komga",
         "fileName": "komga.js",
         "key": "komga",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "カドコミ",
         "fileName": "comic_walker.js",
         "key": "comic_walker",
-        "version": "1.0.2"
+        "version": "1.0.3"
     },
     {
         "name": "漫画1234",
         "fileName": "mh1234.js",
         "key": "mh1234",
-        "version": "1.0.0"
+        "version": "1.1.0"
     },
     {
         "name": "CCC追漫台",
@@ -168,18 +168,31 @@
         "name": "jcomic.net",
         "fileName": "jcomic.js",
         "key": "jcomic",
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     {
         "name": "热辣漫画",
         "fileName": "hot_manga.js",
         "key": "hot_manga",
-        "version": "1.0.1"
+        "version": "1.0.2"
     },
     {
         "name": "Kavita",
         "fileName": "kavita.js",
         "key": "kavita",
         "version": "1.0.0"
+    },
+    {
+        "name": "拷贝漫画(多账号)",
+        "fileName": "copy_manga_multi_accounts.js",
+        "key": "copy_manga_multi_accounts",
+        "version": "1.4.2"
+    },
+    {
+        "name": "MYCOMIC",
+        "fileName": "mycomic.js",
+        "key": "mycomic",
+        "version": "1.1.0",
+        "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录"
     }
 ]
