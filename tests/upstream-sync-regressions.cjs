@@ -60,6 +60,7 @@ test('JM falls back to current built-in domains before/without a successful refr
   assert.equal(JSON.stringify([...c.Source.fallbackServers]),JSON.stringify(fallback));
   assert.equal(JSON.stringify([...c.source.apiDomains]),JSON.stringify(fallback));
   assert.equal(c.source.baseUrl,'https://www.cdnbtd.cc');
+  assert.equal(c.source.url,'https://cdn.jsdelivr.net/gh/ikznbfin/venera-configs@main/jm.js');
   await c.source.refreshApiDomains(false);
   assert.equal(JSON.stringify([...c.source.apiDomains]),JSON.stringify(fallback));
   assert.equal(c.source.baseUrl,'https://www.cdnbtd.cc');
