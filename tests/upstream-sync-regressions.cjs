@@ -66,3 +66,12 @@ test('JM falls back to current built-in domains before/without a successful refr
   assert.equal(c.source.baseUrl,'https://www.cdnbtd.cc');
   assert.equal(JSON.stringify(c.source.settings.apiDomain.options.map(o=>o.text)),JSON.stringify(fallback));
 });
+
+test('All catalog sources use fork update URLs',()=>{
+  const index=JSON.parse(fs.readFileSync(path.join(__dirname,'..','index.json'),'utf8'));
+  for(const item of index){
+    const text=fs.readFileSync(path.join(__dirname,'..',item.fileName),'utf8');
+    assert.ok(text.includes(`https://cdn.jsdelivr.net/gh/ikznbfin/venera-configs@main/${item.fileName}`), `${item.fileName} must update from this fork`);
+    assert.equal(text.includes(`https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/${item.fileName}`), false, `${item.fileName} still points at upstream`);
+  }
+});
