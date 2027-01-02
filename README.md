@@ -64,7 +64,7 @@ https://raw.githubusercontent.com/ikznbfin/venera-configs/main/baozi.js
 
 ## 源更新地址
 
-每个脚本内部还定义了供应用更新源时使用的地址。当前不少脚本指向官方上游 `venera-app/venera-configs`，而不是本 fork。也就是说，从本仓库导入 Raw 文件，不会自动把脚本内部的更新地址改成本仓库；应用后续更新时应以该脚本自身的 `url` 字段为准。若要持续使用本 fork 的改动，请用本仓库目标分支的 Raw 地址重新导入，或在脚本中将更新地址改为对应的 fork 地址。
+每个脚本内部的 `url` 更新地址现在统一指向本 fork 的 `main`，因此应用检查更新时会读取本仓库对应源的版本。官方上游发布新版本后，不会自动进入 fork；需要先同步到本 fork 并推送，再由应用更新。
 
 ## 配置与隐私
 
