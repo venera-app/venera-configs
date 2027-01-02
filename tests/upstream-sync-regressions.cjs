@@ -50,5 +50,18 @@ test('Merged source index keeps removals, gains two upstream sources, and matche
   const index=JSON.parse(fs.readFileSync(path.join(__dirname,'..','index.json'),'utf8'));
   assert.equal(index.some(x=>x.key==='happy'),false);
   for(const key of ['mycomic','copy_manga_multi_accounts'])assert.ok(index.some(x=>x.key===key));
-  for(const file of ['comic_walker.js','copy_manga.js','wnacg.js','manwaba.js','jcomic.js'])assert.equal(source(file).source.version,index.find(x=>x.fileName===file).version);
+  for(const file of ['comic_walker.js','copy_manga.js','wnacg.js','manwaba.js','jcomic.js','jm.js'])assert.equal(source(file).source.version,index.find(x=>x.fileName===file).version);
+});
+
+test('JM falls back to current built-in domains before/without a successful refresh (upstream PR #361)',async()=>{
+  const fallback=['www.cdnbtd.cc','www.cdnutc.cc','www.cdngwc.net','www.cdngwc.club'];
+  const c=source('jm.js',{fetch:async()=>{throw new Error('offline fixture');}});
+  c.source.translate=(k)=>k;
+  assert.equal(JSON.stringify([...c.Source.fallbackServers]),JSON.stringify(fallback));
+  assert.equal(JSON.stringify([...c.source.apiDomains]),JSON.stringify(fallback));
+  assert.equal(c.source.baseUrl,'https://www.cdnbtd.cc');
+  await c.source.refreshApiDomains(false);
+  assert.equal(JSON.stringify([...c.source.apiDomains]),JSON.stringify(fallback));
+  assert.equal(c.source.baseUrl,'https://www.cdnbtd.cc');
+  assert.equal(JSON.stringify(c.source.settings.apiDomain.options.map(o=>o.text)),JSON.stringify(fallback));
 });
