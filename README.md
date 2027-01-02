@@ -6,11 +6,12 @@
 
 ## 收录内容
 
-当前 `index.json` 列出 30 个源。在线漫画站点与目录源如下：
+当前 `index.json` 列出 32 个源。在线漫画站点与目录源如下：
 
 | 源 | 脚本 |
 | --- | --- |
 | 拷贝漫画 | `copy_manga.js` |
+| 拷贝漫画（多账号） | `copy_manga_multi_accounts.js` |
 | Komiic | `komiic.js` |
 | 包子漫画 | `baozi.js` |
 | Picacg | `picacg.js` |
@@ -37,6 +38,7 @@
 | H-Comic | `hcomic.js` |
 | jcomic.net | `jcomic.js` |
 | 热辣漫画 | `hot_manga.js` |
+| MYCOMIC | `mycomic.js` |
 
 此外还包括连接个人书库的 Komga（`komga.js`）、Kavita（`kavita.js`）和 Lanraragi（`lanraragi.js`）。这些服务需要你自己的服务器地址及相应账号配置。
 
