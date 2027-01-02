@@ -201,5 +201,12 @@
         "key": "mycomic",
         "version": "1.1.0",
         "description": "mycomic.com漫画源, 遇到Cloudflare验证请在源设置中登录"
+    },
+    {
+        "name": "拷贝漫读",
+        "fileName": "copymangaread.js",
+        "key": "copymangaread",
+        "version": "1.0.0",
+        "description": "copymangaread.com 中文漫画源"
     }
 ]
